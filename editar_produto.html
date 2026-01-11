@@ -1,0 +1,23 @@
+<h2>Editar Produto</h2>
+
+<form method="POST">
+    <label>Nome</label><br>
+    <input type="text" name="nome" value="{{ produto[1] }}" required><br><br>
+
+    <label>Quantidade</label><br>
+    <input type="number" name="quantidade" value="{{ produto[2] }}" required><br><br>
+
+    <label>Adição</label><br>
+    <input type="number" name="adicao" value="{{ produto[3] }}" required><br><br>
+
+    <label>Olho</label><br>
+    <input type="text" name="olho" value="{{ produto[4] }}" required><br><br>
+
+    <label>Valor</label><br>
+    <input type="number" step="0.01" name="valor" value="{{ produto[5] }}" required><br><br>
+
+    <button type="submit">💾 Salvar Alterações</button>
+</form>
+
+<br>
+<a href="/dashboard">⬅ Voltar</a>

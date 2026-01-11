@@ -1,0 +1,23 @@
+<h2>Saída de Produtos</h2>
+
+<form method="POST">
+    <select name="codigo" required>
+        {% for p in produtos %}
+        <option value="{{ p[0] }}">
+            {{ p[1] }} | Estoque: {{ p[2] }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <input type="number" name="quantidade" placeholder="Quantidade" required>
+
+    <select name="tipo">
+        <option value="Venda">Venda</option>
+        <option value="Perda">Perda</option>
+    </select>
+
+    <button type="submit">Registrar</button>
+</form>
+
+<br>
+<a href="/dashboard">⬅ Voltar</a>

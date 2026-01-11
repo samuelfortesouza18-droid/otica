@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Estoque Catolé - Login</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login">
+    <form method="post" class="card">
+        <h2>Estoque Catolé</h2>
+        <input name="usuario" placeholder="Usuário">
+        <input name="senha" type="password" placeholder="Senha">
+        <button>Entrar</button>
+        {% if erro %}<p class="erro">{{erro}}</p>{% endif %}
+    </form>
+</body>
+</html>
