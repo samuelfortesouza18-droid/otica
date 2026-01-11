@@ -1,8 +1,19 @@
 from flask import Flask, render_template, request, redirect, session
 import sqlite3
 
+# =====================
+# CONFIGURAÇÃO DO APP
+# =====================
 app = Flask(__name__)
 app.secret_key = "catole123"
+
+# =====================
+# TRATAR REQUISIÇÃO HEAD (IMPORTANTE PARA HOSPEDAGEM)
+# =====================
+@app.before_request
+def tratar_head():
+    if request.method == "HEAD":
+        return "", 200
 
 # =====================
 # FUNÇÃO PARA DECIMAL (vírgula ou ponto)
@@ -18,31 +29,33 @@ def decimal(valor):
 def conectar_db():
     return sqlite3.connect("estoque.db")
 
-with conectar_db() as con:
-    con.execute("""
-        CREATE TABLE IF NOT EXISTS produtos (
-            codigo TEXT PRIMARY KEY,
-            nome TEXT,
-            quantidade INTEGER,
-            adicao REAL,
-            olho TEXT,
-            valor REAL
-        )
-    """)
+def criar_tabelas():
+    with conectar_db() as con:
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS produtos (
+                codigo TEXT PRIMARY KEY,
+                nome TEXT,
+                quantidade INTEGER,
+                adicao REAL,
+                olho TEXT,
+                valor REAL
+            )
+        """)
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS saidas (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                codigo TEXT,
+                nome TEXT,
+                adicao REAL,
+                olho TEXT,
+                quantidade INTEGER,
+                tipo TEXT,
+                valor REAL,
+                data DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
 
-    con.execute("""
-        CREATE TABLE IF NOT EXISTS saidas (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            codigo TEXT,
-            nome TEXT,
-            adicao REAL,
-            olho TEXT,
-            quantidade INTEGER,
-            tipo TEXT,
-            valor REAL,
-            data DATETIME DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
+criar_tabelas()
 
 # =====================
 # LOGIN
@@ -50,10 +63,11 @@ with conectar_db() as con:
 @app.route("/", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        if request.form["usuario"] == "alan" and request.form["senha"] == "123":
+        if request.form.get("usuario") == "alan" and request.form.get("senha") == "123":
             session["logado"] = True
             return redirect("/dashboard")
         return render_template("login.html", erro="Login inválido")
+
     return render_template("login.html")
 
 # =====================
@@ -84,6 +98,7 @@ def dashboard():
 
     produtos = cursor.execute("SELECT * FROM produtos").fetchall()
     con.close()
+
     return render_template("dashboard.html", produtos=produtos)
 
 # =====================
@@ -177,6 +192,7 @@ def saidas():
 
     produtos = cursor.execute("SELECT * FROM produtos").fetchall()
     con.close()
+
     return render_template("saidas.html", produtos=produtos, erro=erro)
 
 # =====================
@@ -226,6 +242,7 @@ def excluir_produto(codigo):
     con.execute("DELETE FROM produtos WHERE codigo=?", (codigo,))
     con.commit()
     con.close()
+
     return redirect("/dashboard")
 
 # =====================
@@ -240,4 +257,4 @@ def logout():
 # EXECUÇÃO
 # =====================
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)
